@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Richiesta Preventivo RC Auto</title>
+  <style>
+    :root {
+      --primary:       #1e40af;
+      --primary-light: #3b82f6;
+      --primary-dark:  #1e3a8a;
+      --success:       #10b981;
+      --danger:        #ef4444;
+      --bg:            #f1f5f9;
+      --card:          #ffffff;
+      --text:          #1e293b;
+      --muted:         #64748b;
+      --border:        #e2e8f0;
+      --radius:        12px;
+      --shadow:        0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -1px rgba(0,0,0,.04);
+      --shadow-lg:     0 20px 40px rgba(0,0,0,.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      padding: 2.75rem 1.5rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; left: 0; right: 0;
+      height: 60px;
+      background: var(--bg);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+    .header-logo { font-size: 3rem; display: block; margin-bottom: .5rem; }
+    .header h1   { font-size: 1.8rem; font-weight: 800; letter-spacing: -.3px; margin-bottom: .35rem; }
+    .header p    { font-size: .95rem; opacity: .85; }
+
+    /* ─── CONTAINER ─── */
+    .container { max-width: 780px; margin: 2.5rem auto 0; padding: 0 1rem; }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ─── SECTION TITLE ─── */
+    .section-title {
+      font-size: 1rem; font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .section-title .ico {
+      width: 30px; height: 30px;
+      background: #eff6ff;
+      border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: .95rem;
+    }
+
+    /* ─── FORM GRID ─── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: .3rem; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: .78rem; font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    label .req { color: var(--danger); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    select,
+    textarea {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: .65rem .85rem;
+      font-size: .95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fafafa;
+      transition: border-color .2s, box-shadow .2s;
+      width: 100%; outline: none;
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .85rem center;
+      padding-right: 2.2rem;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+      background: #fff;
+    }
+    input.err-field, select.err-field { border-color: var(--danger); }
+    textarea { resize: vertical; min-height: 110px; }
+
+    /* ─── TIPO RICHIESTA PILLS ─── */
+    .tipo-grid { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .tipo-pill {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem 1.2rem;
+      cursor: pointer;
+      transition: all .2s;
+      user-select: none;
+      background: #fafafa;
+      display: flex; align-items: center; gap: .5rem;
+      flex: 1; min-width: 160px;
+      justify-content: center;
+    }
+    .tipo-pill:hover { border-color: var(--primary-light); background: #f8fbff; }
+    .tipo-pill.active { border-color: var(--primary); background: #eff6ff; font-weight: 700; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+    .tipo-pill .tipo-icon { font-size: 1.3rem; }
+    .tipo-pill .tipo-label { font-size: .88rem; }
+    @media (max-width: 540px) { .tipo-pill { min-width: 100%; } }
+
+    /* ─── VOLTURA SUB-OPTIONS ─── */
+    .voltura-options {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem 1.25rem;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      animation: slideIn .3s ease-out;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    .voltura-options.show { display: block; }
+    .voltura-options .vol-title {
+      font-size: .82rem; font-weight: 700; color: var(--primary);
+      margin-bottom: .75rem; display: flex; align-items: center; gap: .4rem;
+    }
+    .vol-radio-group { display: flex; flex-direction: column; gap: .5rem; }
+    .vol-radio {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: .65rem 1rem;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex; align-items: center; gap: .6rem;
+      background: #fff;
+      user-select: none;
+    }
+    .vol-radio:hover { border-color: var(--primary-light); background: #f8fbff; }
+    .vol-radio.active { border-color: var(--primary); background: #eff6ff; }
+    .vol-radio input[type="radio"] { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+    .vol-radio .vol-radio-label { font-size: .88rem; font-weight: 600; }
+    .vol-radio .vol-radio-desc { font-size: .76rem; color: var(--muted); margin-top: .1rem; }
+    .vol-targa-input {
+      margin-top: .75rem;
+      display: none;
+    }
+    .vol-targa-input.show { display: block; }
+
+    .field-error { font-size: .76rem; color: var(--danger); display: none; }
+    .field-error.show { display: block; }
+
+    /* ─── FILE UPLOAD ─── */
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 540px) { .upload-grid { grid-template-columns: 1fr; } }
+
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: #fafafa;
+      position: relative;
+    }
+    .upload-box:hover { border-color: var(--primary-light); background: #eff6ff; }
+    .upload-box.ok   { border-color: var(--success); background: #f0fdf4; border-style: solid; }
+    .upload-box input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+      width: 100%; height: 100%;
+    }
+    .upload-icon  { font-size: 2rem; display: block; margin-bottom: .3rem; }
+    .upload-label { font-size: .88rem; font-weight: 700; color: var(--primary); display: block; }
+    .upload-sub   { font-size: .75rem; color: var(--muted); margin-top: .15rem; }
+    .upload-fname { font-size: .82rem; font-weight: 600; color: var(--success); margin-top: .5rem; display: none; }
+    .upload-fname.show { display: block; }
+
+    /* (doc-step removed) */
+
+    /* ─── GUARANTEES ─── */
+    .g-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    @media (max-width: 540px) { .g-grid { grid-template-columns: 1fr; } }
+
+    .g-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: .9rem 1rem;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+      user-select: none;
+    }
+    .g-card:hover  { border-color: var(--primary-light); background: #f8fbff; }
+    .g-card.active { border-color: var(--primary); background: #eff6ff; }
+    .g-card.mandatory {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .g-card.mandatory .g-check { display: none; }
+
+    .g-check {
+      position: absolute; top: .85rem; right: .85rem;
+      width: 20px; height: 20px;
+      border: 2px solid #cbd5e1;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .65rem; color: #fff;
+      transition: all .2s;
+    }
+    .g-card.active .g-check { background: var(--primary); border-color: var(--primary); }
+
+    .g-badge {
+      display: inline-block;
+      font-size: .65rem; font-weight: 800;
+      background: #f59e0b; color: #fff;
+      border-radius: 99px; padding: .1rem .5rem;
+      margin-bottom: .3rem;
+      text-transform: uppercase; letter-spacing: .4px;
+    }
+    .g-icon { font-size: 1.3rem; margin-bottom: .3rem; display: block; }
+    .g-name { font-size: .87rem; font-weight: 700; padding-right: 1.6rem; margin-bottom: .25rem; }
+    .g-desc { font-size: .76rem; color: var(--muted); line-height: 1.45; }
+
+    /* ─── SUBMIT ─── */
+    .submit-wrap { text-align: center; padding: .25rem 0; }
+    .btn-submit {
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      color: #fff; border: none;
+      border-radius: 10px;
+      padding: 1rem 2.75rem;
+      font-size: 1rem; font-weight: 800;
+      cursor: pointer;
+      transition: all .2s;
+      box-shadow: 0 4px 15px rgba(59,130,246,.4);
+      letter-spacing: .2px;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(59,130,246,.5); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .submit-note { font-size: .78rem; color: var(--muted); margin-top: .75rem; }
+
+    /* ─── SPINNER ─── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-right: .5rem;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── SUCCESS SCREEN ─── */
+    .success-screen {
+      text-align: center;
+      padding: 1rem 0;
+      display: none;
+    }
+    .success-screen.show { display: block; }
+    .success-screen .big-icon { font-size: 3.5rem; display: block; margin-bottom: .75rem; }
+    .success-screen h2 { font-size: 1.5rem; font-weight: 800; color: var(--success); margin-bottom: .5rem; }
+    .success-screen p  { font-size: .95rem; color: var(--muted); line-height: 1.6; }
+    .success-screen .detail {
+      background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 10px; padding: 1rem 1.25rem;
+      margin: 1rem auto; max-width: 400px;
+      font-size: .85rem; color: var(--text);
+      text-align: left;
+    }
+    .success-screen .detail div { margin-bottom: .3rem; }
+    .success-screen .detail div:last-child { margin-bottom: 0; }
+
+    /* ─── ERROR BANNER ─── */
+    .err-banner {
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 8px; padding: .75rem 1rem;
+      font-size: .85rem; color: #b91c1c;
+      margin-top: .75rem; display: none;
+    }
+    .err-banner.show { display: block; }
+
+    /* ─── PROGRESS BADGE ─── */
+    .sel-count {
+      font-size: .78rem; color: var(--primary);
+      font-weight: 700; background: #eff6ff;
+      border-radius: 99px; padding: .15rem .6rem;
+      margin-left: auto;
+    }
+
+    /* ─── CROSS-SELLING ─── */
+    .card.xsell {
+      border: 2px solid #f59e0b;
+      background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .card.xsell::before {
+      content: '\1F381';
+      position: absolute;
+      right: 1.5rem; top: 1.25rem;
+      font-size: 2rem;
+      opacity: .15;
+    }
+    .xsell-banner {
+      background: linear-gradient(90deg, #f59e0b, #f97316);
+      color: #fff;
+      border-radius: 8px;
+      padding: .6rem 1rem;
+      font-size: .82rem; font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .xsell-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+    }
+    @media (max-width: 600px) { .xsell-grid { grid-template-columns: 1fr; } }
+
+    .xsell-card {
+      border: 2px solid #fde68a;
+      border-radius: 10px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+      user-select: none;
+      background: #fff;
+      text-align: center;
+    }
+    .xsell-card:hover  { border-color: #f59e0b; background: #fffbeb; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245,158,11,.2); }
+    .xsell-card.active { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 3px rgba(245,158,11,.25); }
+
+    .xsell-check {
+      position: absolute; top: .7rem; right: .7rem;
+      width: 20px; height: 20px;
+      border: 2px solid #fde68a;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .65rem; color: #fff;
+      transition: all .2s;
+    }
+    .xsell-card.active .xsell-check { background: #f59e0b; border-color: #f59e0b; }
+
+    .xsell-icon { font-size: 2rem; display: block; margin-bottom: .4rem; }
+    .xsell-name { font-size: .88rem; font-weight: 800; color: var(--text); margin-bottom: .3rem; }
+    .xsell-desc { font-size: .75rem; color: var(--muted); line-height: 1.4; }
+
+    .discount-badge {
+      display: inline-flex; align-items: center; gap: .3rem;
+      background: #dcfce7; color: #16a34a;
+      border: 1px solid #bbf7d0;
+      border-radius: 99px;
+      font-size: .75rem; font-weight: 800;
+      padding: .2rem .65rem;
+      margin-top: .5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <span class="header-logo">🚗</span>
+  <h1>Richiesta Preventivo RC Auto</h1>
+  <p>Compila i dati, scegli le garanzie e invia la richiesta al tuo consulente</p>
+</div>
+
+<div class="container" id="main-form">
+
+  <!-- 1. TIPO RICHIESTA -->
+  <div class="card">
+    <div class="section-title">
+      <span class="ico">📋</span>
+      Tipo di Richiesta <span class="req" style="font-size:.85rem;">*</span>
+    </div>
+    <div class="tipo-grid" id="tipo-grid">
+      <div class="tipo-pill" onclick="selectTipo('rinnovo', this)">
+        <span class="tipo-icon">🔄</span>
+        <span class="tipo-label">Rinnovo</span>
+      </div>
+      <div class="tipo-pill" onclick="selectTipo('voltura', this)">
+        <span class="tipo-icon">🔁</span>
+        <span class="tipo-label">Voltura</span>
+      </div>
+      <div class="tipo-pill" onclick="selectTipo('nuova', this)">
+        <span class="tipo-icon">✨</span>
+        <span class="tipo-label">Nuova Immatricolazione</span>
+      </div>
+    </div>
+
+    <!-- Sub-opzioni Voltura: Recupero CU Bersani -->
+    <div class="voltura-options" id="voltura-options">
+      <div class="vol-title">⚖️ Recupero Classe di Merito (Legge Bersani)</div>
+      <div class="vol-radio-group">
+        <label class="vol-radio" onclick="selectBersani('familiare', this)">
+          <input type="radio" name="bersani" value="familiare">
+          <div>
+            <div class="vol-radio-label">Targa Familiare Convivente</div>
+            <div class="vol-radio-desc">Recupera la CU da un veicolo intestato a un familiare convivente</div>
+          </div>
+        </label>
+        <label class="vol-radio" onclick="selectBersani('proprietario', this)">
+          <input type="radio" name="bersani" value="proprietario">
+          <div>
+            <div class="vol-radio-label">Altra Targa Proprietario</div>
+            <div class="vol-radio-desc">Recupera la CU da un altro veicolo di proprietà</div>
+          </div>
+        </label>
+        <label class="vol-radio" onclick="selectBersani('nessuno', this)">
+          <input type="radio" name="bersani" value="nessuno">
+          <div>
+            <div class="vol-radio-label">Nessun recupero CU</div>
+            <div class="vol-radio-desc">Non ho una classe di merito da recuperare</div>
+          </div>
+        </label>
+      </div>
+      <div class="vol-targa-input" id="vol-targa-wrap">
+        <div class="form-group" style="margin-top:.5rem;">
+          <label for="targa-bersani">Targa del veicolo di riferimento <span class="req">*</span></label>
+          <input type="text" id="targa-bersani" placeholder="ES. AB123CD" maxlength="10">
+          <span class="field-error" id="err-targa-bersani">Inserisci la targa del veicolo di riferimento</span>
+        </div>
+      </div>
+      <span class="field-error" id="err-bersani" style="margin-top:.5rem;">Seleziona un'opzione per il recupero CU</span>
+    </div>
+
+    <span class="field-error" id="err-tipo">Seleziona il tipo di richiesta</span>
+  </div>
+
+  <!-- 2. DATI PERSONALI -->
+  <div class="card">
+    <div class="section-title">
+      <span class="ico">👤</span>
+      Dati Personali
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="nome">Nome e Cognome <span class="req">*</span></label>
+        <input type="text" id="nome" placeholder="Mario Rossi">
+        <span class="field-error" id="err-nome">Campo obbligatorio</span>
+      </div>
+      <div class="form-group">
+        <label for="targa">Targa del Veicolo <span class="req">*</span></label>
+        <input type="text" id="targa" placeholder="AB123CD" maxlength="10">
+        <span class="field-error" id="err-targa">Campo obbligatorio</span>
+      </div>
+      <div class="form-group">
+        <label for="email">Email <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="mario@esempio.it">
+        <span class="field-error" id="err-email">Inserisci un'email valida</span>
+      </div>
+      <div class="form-group">
+        <label for="telefono">Telefono</label>
+        <input type="tel" id="telefono" placeholder="+39 333 1234567">
+      </div>
+      <div class="form-group">
+        <label for="residenza">Residenza <span class="req">*</span></label>
+        <input type="text" id="residenza" placeholder="Via Roma 1, 20100 Milano (MI)">
+        <span class="field-error" id="err-residenza">Campo obbligatorio</span>
+      </div>
+      <div class="form-group">
+        <label for="scadenza">Scadenza Polizza Attuale</label>
+        <input type="date" id="scadenza">
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. GARANZIE -->
+  <div class="card">
+    <div class="section-title">
+      <span class="ico">🛡️</span>
+      Garanzie Desiderate
+      <span class="sel-count" id="sel-count">0 selezionate</span>
+    </div>
+    <div class="g-grid" id="g-grid">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- 4. CROSS-SELLING -->
+  <div class="card xsell">
+    <div class="section-title" style="color:#b45309;">
+      <span class="ico" style="background:#fef3c7;">💡</span>
+      Amplia la tua protezione
+    </div>
+    <div class="xsell-banner">
+      🎁 &nbsp;Seleziona una o più polizze aggiuntive e ottieni uno <strong>sconto extra</strong> sul tuo preventivo RC Auto
+    </div>
+    <div class="xsell-grid">
+
+      <div class="xsell-card" id="xs-infortuni" onclick="toggleXS('infortuni', this)">
+        <div class="xsell-check" id="xchk-infortuni"></div>
+        <span class="xsell-icon">🩹</span>
+        <div class="xsell-name">Infortuni & Malattie</div>
+        <div class="xsell-desc">Indennizzo in caso di infortunio o malattia grave, con diaria e rimborso spese mediche.</div>
+        <span class="discount-badge">✦ Sconto RC Auto</span>
+      </div>
+
+      <div class="xsell-card" id="xs-vita" onclick="toggleXS('vita', this)">
+        <div class="xsell-check" id="xchk-vita"></div>
+        <span class="xsell-icon">❤️</span>
+        <div class="xsell-name">Polizza Vita</div>
+        <div class="xsell-desc">Protezione per i tuoi cari in caso di decesso o invalidità permanente.</div>
+        <span class="discount-badge">✦ Sconto RC Auto</span>
+      </div>
+
+      <div class="xsell-card" id="xs-casa" onclick="toggleXS('casa', this)">
+        <div class="xsell-check" id="xchk-casa"></div>
+        <span class="xsell-icon">🏠</span>
+        <div class="xsell-name">Polizza Casa</div>
+        <div class="xsell-desc">Copertura per incendio, furto, danni da acqua e responsabilità civile abitazione.</div>
+        <span class="discount-badge">✦ Sconto RC Auto</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 5. NOTE -->
+  <div class="card">
+    <div class="section-title">
+      <span class="ico">📝</span>
+      Note Aggiuntive
+    </div>
+    <div class="form-group">
+      <label for="note">Informazioni o richieste particolari</label>
+      <textarea id="note" placeholder="Es. Veicolo usato principalmente per tragitti brevi in città. Interessato a una franchigia contenuta..."></textarea>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="card submit-wrap" id="submit-step1">
+    <button class="btn-submit" id="btn-submit" onclick="submitForm()">
+      Invia Richiesta Preventivo &rarr;
+    </button>
+    <div class="err-banner" id="err-banner">
+      ⚠️ Compila tutti i campi obbligatori prima di procedere.
+    </div>
+    <p class="submit-note">Dopo l'invio ti verrà chiesto di condividere libretto e documento d'identità via email o WhatsApp</p>
+  </div>
+
+</div><!-- /container -->
+
+<!-- SUCCESS SCREEN -->
+<div class="container">
+  <div class="card success-screen" id="success-screen">
+    <span class="big-icon">✅</span>
+    <h2>Richiesta pronta!</h2>
+    <p>Ecco il riepilogo del tuo preventivo.<br>Scegli come inviarlo al consulente allegando <strong>Libretto</strong> e <strong>Documento d'Identità</strong>.</p>
+    <div class="detail" id="success-detail"></div>
+
+    <!-- INVIO DOCUMENTI -->
+    <div style="background:#fffbeb; border:2px solid #fde68a; border-radius:12px; padding:1.25rem 1.5rem; margin:1.25rem auto; max-width:440px; text-align:center;">
+      <div style="font-size:1.3rem; margin-bottom:.4rem;">📄</div>
+      <div style="font-size:.95rem; font-weight:800; color:#92400e; margin-bottom:.4rem;">Invia la richiesta con i documenti</div>
+      <p style="font-size:.82rem; color:#78716c; line-height:1.5; margin-bottom:1rem;">Clicca un pulsante per inviare la richiesta al <strong>Dott. Tommaso Bertacco</strong>.<br>Ricordati di allegare <strong>Libretto del Veicolo</strong> e <strong>Documento d'Identità</strong>!</p>
+      <div style="display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap;">
+        <a id="btn-whatsapp" href="#" target="_blank" rel="noopener"
+           style="display:inline-flex; align-items:center; gap:.5rem; background:#25D366; color:#fff; text-decoration:none; font-weight:800; font-size:.9rem; padding:.7rem 1.4rem; border-radius:10px; transition:all .2s; box-shadow:0 4px 12px rgba(37,211,102,.35);"
+           onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 18px rgba(37,211,102,.45)'"
+           onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37,211,102,.35)'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Invia su WhatsApp
+        </a>
+        <a id="btn-email-doc" href="#" target="_blank"
+           style="display:inline-flex; align-items:center; gap:.5rem; background:linear-gradient(135deg,#1e40af,#3b82f6); color:#fff; text-decoration:none; font-weight:800; font-size:.9rem; padding:.7rem 1.4rem; border-radius:10px; transition:all .2s; box-shadow:0 4px 12px rgba(59,130,246,.35);"
+           onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 18px rgba(59,130,246,.45)'"
+           onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(59,130,246,.35)'">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          Invia via Email
+        </a>
+      </div>
+    </div>
+
+    <p style="margin-top:1rem; font-size:.82rem; color:var(--muted)">Consulente: <strong>Dott. Tommaso Bertacco</strong> · tommaso.bertacco@gmail.com</p>
+  </div>
+</div>
+
+<script>
+  /* ══════════════════════════════════════════
+     CONFIGURAZIONE – modifica qui i contatti
+     ══════════════════════════════════════════ */
+  const CONSULENTE_EMAIL = 'tommaso.bertacco@gmail.com';
+  const CONSULENTE_WHATSAPP = '393420647740'; // Dott. Tommaso Bertacco
+
+  /* ── Tipo Richiesta ── */
+  let tipoRichiesta = '';
+  let bersaniChoice = '';
+  const tipoLabels = { rinnovo: 'Rinnovo', voltura: 'Voltura', nuova: 'Nuova Immatricolazione' };
+  const bersaniLabels = { familiare: 'Targa Familiare Convivente', proprietario: 'Altra Targa Proprietario', nessuno: 'Nessun recupero CU' };
+
+  function selectTipo(tipo, el) {
+    document.querySelectorAll('.tipo-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    tipoRichiesta = tipo;
+    hideErr('tipo');
+
+    /* Mostra/nascondi opzioni voltura */
+    const volOpts = document.getElementById('voltura-options');
+    if (tipo === 'voltura' || tipo === 'nuova') {
+      volOpts.classList.add('show');
+    } else {
+      volOpts.classList.remove('show');
+      /* Reset bersani se si cambia tipo */
+      bersaniChoice = '';
+      document.querySelectorAll('.vol-radio').forEach(r => r.classList.remove('active'));
+      document.getElementById('vol-targa-wrap').classList.remove('show');
+      document.getElementById('targa-bersani').value = '';
+      hideErr('bersani');
+      hideErr('targa-bersani');
+    }
+  }
+
+  function selectBersani(choice, el) {
+    document.querySelectorAll('.vol-radio').forEach(r => r.classList.remove('active'));
+    el.classList.add('active');
+    bersaniChoice = choice;
+    hideErr('bersani');
+
+    /* Mostra campo targa se serve */
+    const targaWrap = document.getElementById('vol-targa-wrap');
+    if (choice === 'familiare' || choice === 'proprietario') {
+      targaWrap.classList.add('show');
+    } else {
+      targaWrap.classList.remove('show');
+      document.getElementById('targa-bersani').value = '';
+      hideErr('targa-bersani');
+    }
+  }
+
+  /* Targa Bersani uppercase */
+  document.getElementById('targa-bersani').addEventListener('input', function() {
+    this.value = this.value.toUpperCase();
+  });
+
+  /* ── Garanzie ── */
+  const GUARANTEES = [
+    { id: 'rca',      icon: '🏛️', name: 'RC Auto (Responsabilità Civile)',
+      desc: 'Copertura obbligatoria per legge. Risarcisce i danni causati a terzi in caso di sinistro stradale.',
+      mandatory: true },
+    { id: 'infortuni',icon: '🩺', name: 'Infortuni Conducente',
+      desc: 'Copre i danni fisici subiti dal conducente, non inclusi nella RC base.' },
+    { id: 'furto',    icon: '🔒', name: 'Furto e Incendio',
+      desc: 'Risarcisce in caso di furto (totale/parziale) o incendio del veicolo.' },
+    { id: 'kasko',    icon: '🚗', name: 'Kasko e Mini Kasko',
+      desc: 'Kasko: copre i danni in ogni situazione. Mini Kasko: solo in caso di collisione con veicolo identificato.' },
+    { id: 'eventi',   icon: '⛈️', name: 'Eventi Naturali / Atmosferici',
+      desc: 'Protegge da danni causati da grandine, alluvioni, terremoti e simili.' },
+    { id: 'vandali',  icon: '🚧', name: 'Atti Vandalici e Socio-Politici',
+      desc: 'Copre i danni causati intenzionalmente da terzi o durante disordini.' },
+    { id: 'assist',   icon: '🔧', name: 'Assistenza Stradale',
+      desc: 'Garantisce l\'intervento del carro attrezzi e spesso l\'auto sostitutiva.' },
+    { id: 'tutela',   icon: '⚖️', name: 'Tutela Legale',
+      desc: 'Copre le spese legali necessarie in caso di controversia giudiziaria.' },
+    { id: 'rivalsa',  icon: '🤝', name: 'Rinuncia alla Rivalsa',
+      desc: 'Evita che l\'assicurazione chieda il rimborso dei danni in caso di violazioni contrattuali.' },
+    { id: 'cristalli',icon: '🪟', name: 'Cristalli',
+      desc: 'Copre la riparazione o sostituzione dei vetri dell\'auto.' },
+    { id: 'animali',  icon: '🦌', name: 'Collisione con Animali Selvatici',
+      desc: 'Protegge dai danni causati dall\'impatto con fauna selvatica.' },
+  ];
+
+  const selected = new Set();
+
+  /* Build guarantee cards */
+  (function buildGrid() {
+    const grid = document.getElementById('g-grid');
+    GUARANTEES.forEach(g => {
+      const card = document.createElement('div');
+      card.className = 'g-card' + (g.mandatory ? ' mandatory active' : '');
+      card.id = 'g-' + g.id;
+      if (g.mandatory) selected.add(g.id);
+
+      card.innerHTML = `
+        <div class="g-check" id="chk-${g.id}">${g.mandatory ? '' : ''}</div>
+        <span class="g-icon">${g.icon}</span>
+        ${g.mandatory ? '<span class="g-badge">Obbligatoria per legge</span><br>' : ''}
+        <div class="g-name">${g.name}</div>
+        <div class="g-desc">${g.desc}</div>
+      `;
+      if (!g.mandatory) {
+        card.addEventListener('click', () => toggleG(g.id, card));
+      }
+      grid.appendChild(card);
+    });
+    updateCount();
+  })();
+
+  function toggleG(id, card) {
+    if (selected.has(id)) { selected.delete(id); card.classList.remove('active'); document.getElementById('chk-' + id).textContent = ''; }
+    else                  { selected.add(id);    card.classList.add('active');   document.getElementById('chk-' + id).textContent = '✓'; }
+    updateCount();
+  }
+
+  function updateCount() {
+    const extra = selected.size - 1;
+    document.getElementById('sel-count').textContent =
+      extra > 0 ? `RC Auto + ${extra} selezionate` : 'RC Auto inclusa';
+  }
+
+  /* ── Cross-selling ── */
+  const xsSelected = new Set();
+  function toggleXS(id, card) {
+    if (xsSelected.has(id)) {
+      xsSelected.delete(id);
+      card.classList.remove('active');
+      document.getElementById('xchk-' + id).textContent = '';
+    } else {
+      xsSelected.add(id);
+      card.classList.add('active');
+      document.getElementById('xchk-' + id).textContent = '✓';
+    }
+  }
+
+  /* Targa uppercase */
+  document.getElementById('targa').addEventListener('input', function() {
+    this.value = this.value.toUpperCase();
+  });
+
+  /* Validation */
+  function showErr(id) {
+    document.getElementById('err-' + id)?.classList.add('show');
+    document.getElementById(id)?.classList?.add('err-field');
+  }
+  function hideErr(id) {
+    document.getElementById('err-' + id)?.classList.remove('show');
+    document.getElementById(id)?.classList?.remove('err-field');
+  }
+
+  function validateData() {
+    let ok = true;
+    if (!tipoRichiesta) { showErr('tipo'); ok = false; } else hideErr('tipo');
+
+    /* Validazione voltura/nuova: bersani obbligatorio */
+    if (tipoRichiesta === 'voltura' || tipoRichiesta === 'nuova') {
+      if (!bersaniChoice) { showErr('bersani'); ok = false; } else hideErr('bersani');
+      if ((bersaniChoice === 'familiare' || bersaniChoice === 'proprietario') && !document.getElementById('targa-bersani').value.trim()) {
+        showErr('targa-bersani'); ok = false;
+      } else { hideErr('targa-bersani'); }
+    }
+
+    const nome  = document.getElementById('nome').value.trim();
+    const targa = document.getElementById('targa').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const residenza = document.getElementById('residenza').value.trim();
+    if (!nome)  { showErr('nome');  ok = false; } else hideErr('nome');
+    if (!targa) { showErr('targa'); ok = false; } else hideErr('targa');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr('email'); ok = false; } else hideErr('email');
+    if (!residenza) { showErr('residenza'); ok = false; } else hideErr('residenza');
+    return ok;
+  }
+
+  /* ── Submit ── */
+  function submitForm() {
+    if (!validateData()) {
+      document.getElementById('err-banner').classList.add('show');
+      document.querySelector('.err-field, .field-error.show')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    document.getElementById('err-banner').classList.remove('show');
+
+    const nome      = document.getElementById('nome').value.trim();
+    const targa     = document.getElementById('targa').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const tel       = document.getElementById('telefono').value.trim() || '—';
+    const residenza = document.getElementById('residenza').value.trim();
+    const scad      = document.getElementById('scadenza').value;
+    const note      = document.getElementById('note').value.trim() || '—';
+    const scadFmt   = scad ? new Date(scad + 'T00:00:00').toLocaleDateString('it-IT') : '—';
+
+    const garanzieSel = GUARANTEES.filter(g => selected.has(g.id)).map(g => g.name);
+    const garanzieStr = garanzieSel.join(', ');
+
+    const xsLabels = { infortuni: 'Infortuni & Malattie', vita: 'Polizza Vita', casa: 'Polizza Casa' };
+    const xsStr = xsSelected.size > 0
+      ? [...xsSelected].map(k => xsLabels[k]).join(', ')
+      : 'Nessuna';
+
+    /* ── Dati Bersani (voltura o nuova immatricolazione) ── */
+    let bersaniStr = '';
+    let targaBersani = '';
+    if ((tipoRichiesta === 'voltura' || tipoRichiesta === 'nuova') && bersaniChoice) {
+      bersaniStr = bersaniLabels[bersaniChoice];
+      if (bersaniChoice === 'familiare' || bersaniChoice === 'proprietario') {
+        targaBersani = document.getElementById('targa-bersani').value.trim().toUpperCase();
+        bersaniStr += ` (Targa: ${targaBersani})`;
+      }
+    }
+
+    /* ── Componi il testo della richiesta ── */
+    const corpo =
+      `RICHIESTA PREVENTIVO RC AUTO\n` +
+      `${'═'.repeat(40)}\n\n` +
+      `Tipo richiesta: ${tipoLabels[tipoRichiesta]}\n` +
+      ((tipoRichiesta === 'voltura' || tipoRichiesta === 'nuova') && bersaniStr ? `Recupero CU Bersani: ${bersaniStr}\n` : '') +
+      `\n` +
+      `DATI CLIENTE\n` +
+      `Nome e Cognome: ${nome}\n` +
+      `Targa Veicolo: ${targa}\n` +
+      `Email: ${email}\n` +
+      `Telefono: ${tel}\n` +
+      `Residenza: ${residenza}\n` +
+      `Scadenza Polizza Attuale: ${scadFmt}\n\n` +
+      `GARANZIE RICHIESTE\n` +
+      `${garanzieStr}\n\n` +
+      `POLIZZE AGGIUNTIVE (CROSS-SELLING)\n` +
+      `${xsStr}\n` +
+      (xsSelected.size > 0 ? `Sconto RC Auto applicabile: Si\n\n` : '\n') +
+      `NOTE\n` +
+      `${note}\n\n` +
+      `${'═'.repeat(40)}\n` +
+      `Ricordarsi di allegare: Libretto del Veicolo e Documento d'Identita\n`;
+
+    /* ── Mostra schermata di conferma ── */
+    document.getElementById('main-form').style.display = 'none';
+    const screen = document.getElementById('success-screen');
+    screen.classList.add('show');
+
+    const detail = document.getElementById('success-detail');
+    detail.innerHTML = `
+      <div>📋 Tipo: <strong>${tipoLabels[tipoRichiesta]}</strong></div>
+      ${(tipoRichiesta === 'voltura' || tipoRichiesta === 'nuova') && bersaniStr ? `<div>⚖️ Bersani: <strong>${bersaniStr}</strong></div>` : ''}
+      <div>👤 <strong>${nome}</strong></div>
+      <div>🚗 Targa: <strong>${targa}</strong></div>
+      <div>📍 Residenza: <strong>${residenza}</strong></div>
+      <div>🛡️ Garanzie: ${garanzieStr}</div>
+      ${xsSelected.size > 0 ? `<div>💡 Polizze aggiuntive: ${xsStr}</div>` : ''}
+    `;
+
+    /* ── Prepara link WhatsApp ── */
+    const waText = encodeURIComponent(
+      `Buongiorno Dott. Bertacco,\n` +
+      `le invio la richiesta di preventivo RC Auto.\n\n` +
+      `Tipo: ${tipoLabels[tipoRichiesta]}\n` +
+      ((tipoRichiesta === 'voltura' || tipoRichiesta === 'nuova') && bersaniStr ? `Recupero CU: ${bersaniStr}\n` : '') +
+      `Nome: ${nome}\n` +
+      `Targa: ${targa}\n` +
+      `Email: ${email}\n` +
+      `Telefono: ${tel}\n` +
+      `Residenza: ${residenza}\n` +
+      `Scadenza: ${scadFmt}\n\n` +
+      `Garanzie: ${garanzieStr}\n` +
+      `Polizze aggiuntive: ${xsStr}\n` +
+      (note !== '—' ? `Note: ${note}\n` : '') +
+      `\nAllego Libretto del Veicolo e Documento d'Identità.`
+    );
+    document.getElementById('btn-whatsapp').href =
+      `https://wa.me/${CONSULENTE_WHATSAPP}?text=${waText}`;
+
+    /* ── Prepara link Email (mailto con tutti i dati + richiesta allegati) ── */
+    const emailSubject = encodeURIComponent(
+      `Preventivo RC Auto – ${tipoLabels[tipoRichiesta]} – ${nome} (${targa})`
+    );
+    const emailBody = encodeURIComponent(corpo);
+    document.getElementById('btn-email-doc').href =
+      `mailto:${CONSULENTE_EMAIL}?subject=${emailSubject}&body=${emailBody}`;
+
+    screen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
